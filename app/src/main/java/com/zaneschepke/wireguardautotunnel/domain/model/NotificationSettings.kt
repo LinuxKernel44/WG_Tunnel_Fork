@@ -7,4 +7,5 @@ data class NotificationSettings(
     val showTransfer: Boolean = false,
     val showRecovery: Boolean = false,
     val failureTint: Boolean = false,
+    val silenceSeamlessRecovery: Boolean = false,
 )

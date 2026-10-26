@@ -25,4 +25,7 @@ interface NotificationSettingsDao {
 
     @Query("UPDATE notification_settings SET failure_tint = :value")
     suspend fun updateFailureTint(value: Boolean)
+
+    @Query("UPDATE notification_settings SET silence_seamless_recovery = :value")
+    suspend fun updateSilenceSeamlessRecovery(value: Boolean)
 }

@@ -5,6 +5,7 @@ import com.dokar.sonner.ToastType
 import com.wgtunnel.backend.event.TunnelEvent
 import com.zaneschepke.wireguardautotunnel.R
 import com.zaneschepke.wireguardautotunnel.domain.repository.GlobalEffectRepository
+import com.zaneschepke.wireguardautotunnel.domain.repository.NotificationSettingsRepository
 import com.zaneschepke.wireguardautotunnel.domain.repository.TunnelRepository
 import com.zaneschepke.wireguardautotunnel.domain.sideeffect.GlobalSideEffect.Snackbar
 import com.zaneschepke.wireguardautotunnel.lifecyle.AppVisibilityObserver
@@ -23,6 +24,7 @@ class TunnelEventDispatcher(
     private val context: Context,
     private val appVisibilityObserver: AppVisibilityObserver,
     private val globalEffectRepository: GlobalEffectRepository,
+    private val notificationSettingsRepository: NotificationSettingsRepository,
 ) {
 
     @OptIn(FlowPreview::class)
@@ -139,7 +141,15 @@ class TunnelEventDispatcher(
                                 )
                             },
                             backgroundAction = {
-                                notificationManager.showSeamlessRecoveryAttempt(name)
+                                scope.launch {
+                                    if (
+                                        !notificationSettingsRepository
+                                            .getNotificationSettings()
+                                            .silenceSeamlessRecovery
+                                    ) {
+                                        notificationManager.showSeamlessRecoveryAttempt(name)
+                                    }
+                                }
                             },
                         )
                     }

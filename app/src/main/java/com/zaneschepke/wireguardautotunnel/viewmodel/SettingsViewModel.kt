@@ -99,6 +99,10 @@ class SettingsViewModel(
         notificationRepository.updateFailureTint(to)
     }
 
+    fun setSeamlessRecoveryNotificationSilenced(to: Boolean) = intent {
+        notificationRepository.updateSilenceSeamlessRecovery(to)
+    }
+
     fun setRestoreOnBootEnabled(to: Boolean) = intent {
         integrationRepository.updateRestoreOnBoot(to)
     }

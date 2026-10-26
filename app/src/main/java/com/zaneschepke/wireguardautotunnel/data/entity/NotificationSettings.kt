@@ -13,4 +13,6 @@ data class NotificationSettings(
     @ColumnInfo(name = "show_transfer", defaultValue = "0") val showTransfer: Boolean = false,
     @ColumnInfo(name = "show_recovery", defaultValue = "0") val showRecovery: Boolean = false,
     @ColumnInfo(name = "failure_tint", defaultValue = "0") val failureTint: Boolean = false,
+    @ColumnInfo(name = "silence_seamless_recovery", defaultValue = "0")
+    val silenceSeamlessRecovery: Boolean = false,
 )

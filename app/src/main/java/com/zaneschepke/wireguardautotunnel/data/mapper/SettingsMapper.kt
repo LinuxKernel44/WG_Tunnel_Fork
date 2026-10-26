@@ -46,6 +46,7 @@ fun NotificationEntity.toDomain(): NotificationSettings =
         showTransfer = showTransfer,
         showRecovery = showRecovery,
         failureTint = failureTint,
+        silenceSeamlessRecovery = silenceSeamlessRecovery,
     )
 
 fun SecurityEntity.toDomain(): SecuritySettings =

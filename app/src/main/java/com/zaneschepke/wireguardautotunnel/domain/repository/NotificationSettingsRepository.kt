@@ -17,4 +17,6 @@ interface NotificationSettingsRepository {
     suspend fun updateShowRecovery(enabled: Boolean)
 
     suspend fun updateFailureTint(enabled: Boolean)
+
+    suspend fun updateSilenceSeamlessRecovery(enabled: Boolean)
 }

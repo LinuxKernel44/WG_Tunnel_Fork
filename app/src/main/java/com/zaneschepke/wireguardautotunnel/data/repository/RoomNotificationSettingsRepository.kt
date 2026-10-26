@@ -23,4 +23,7 @@ class RoomNotificationSettingsRepository(private val dao: NotificationSettingsDa
     override suspend fun updateShowRecovery(enabled: Boolean) = dao.updateShowRecovery(enabled)
 
     override suspend fun updateFailureTint(enabled: Boolean) = dao.updateFailureTint(enabled)
+
+    override suspend fun updateSilenceSeamlessRecovery(enabled: Boolean) =
+        dao.updateSilenceSeamlessRecovery(enabled)
 }
