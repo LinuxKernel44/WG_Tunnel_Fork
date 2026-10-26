@@ -1,12 +1,14 @@
 package com.zaneschepke.wireguardautotunnel.core.orchestration
 
 import android.content.Intent
+import com.zaneschepke.wireguardautotunnel.core.tunnel.VpnOffNotifier
 import com.zaneschepke.wireguardautotunnel.domain.enums.NotificationAction
 import com.zaneschepke.wireguardautotunnel.notification.NotificationService
 
 class NotificationActionCoordinator(
     private val tunnelCoordinator: TunnelCoordinator,
     private val autoTunnelCoordinator: AutoTunnelCoordinator,
+    private val vpnOffNotifier: VpnOffNotifier,
 ) {
 
     suspend fun handle(intent: Intent) {
@@ -28,6 +30,10 @@ class NotificationActionCoordinator(
 
             NotificationAction.STOP_ALL.name -> {
                 tunnelCoordinator.stopActiveTunnels()
+            }
+
+            NotificationAction.REACTIVATE.name -> {
+                vpnOffNotifier.reactivate()
             }
         }
     }

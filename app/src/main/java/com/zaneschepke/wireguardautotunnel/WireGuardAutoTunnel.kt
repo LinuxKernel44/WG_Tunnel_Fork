@@ -20,6 +20,7 @@ import com.zaneschepke.wireguardautotunnel.core.shortcut.ShortcutManager
 import com.zaneschepke.wireguardautotunnel.core.tunnel.AppProvider
 import com.zaneschepke.wireguardautotunnel.core.tunnel.TunnelOriginHolder
 import com.zaneschepke.wireguardautotunnel.core.tunnel.TunnelProvider
+import com.zaneschepke.wireguardautotunnel.core.tunnel.VpnOffNotifier
 import com.zaneschepke.wireguardautotunnel.core.worker.UpdateCheckWorker
 import com.zaneschepke.wireguardautotunnel.data.backup.DatabaseBackup
 import com.zaneschepke.wireguardautotunnel.di.Dispatcher
@@ -121,6 +122,7 @@ class WireGuardAutoTunnel : Application(), KoinComponent, Configuration.Provider
         dispatcher.bind(applicationScope, provider.events, tunnelCoordinator.errors)
         get<TunnelOriginHolder>().bind(applicationScope, tunnelCoordinator.actions)
         get<AppProvider>().bind(applicationScope)
+        get<VpnOffNotifier>().bind(applicationScope)
 
         // WorkManager keeps its database in credential encrypted storage, which is locked until the
         // first unlock after boot.
