@@ -6,6 +6,7 @@ import android.content.Intent
 import co.touchlab.kermit.Logger
 import com.zaneschepke.wireguardautotunnel.core.lock.AppLockManager
 import com.zaneschepke.wireguardautotunnel.core.orchestration.NotificationActionCoordinator
+import com.zaneschepke.wireguardautotunnel.core.orchestration.PauseCoordinator
 import com.zaneschepke.wireguardautotunnel.di.Scope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -27,8 +28,10 @@ class NotificationActionReceiver : BroadcastReceiver(), KoinComponent {
     override fun onReceive(context: Context, intent: Intent) {
 
         applicationScope.launch {
-            // With app lock on, actions go through PinGateActivity
-            if (appLockManager.isLockRequired()) {
+            // With app lock on, actions go through PinGateActivity. Pause timers are fired by our
+            // own
+            // alarms, not by the user, so they must still run while the app is locked.
+            if (!PauseCoordinator.isTimerAction(intent.action) && appLockManager.isLockRequired()) {
                 log.w { "Ignoring notification action ${intent.action}, app is locked" }
                 return@launch
             }

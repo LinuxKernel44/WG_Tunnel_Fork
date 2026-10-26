@@ -15,12 +15,17 @@ class StartupCoordinator(
     private val tunnelRepository: TunnelRepository,
     private val bootstrapCoordinator: AppBoostrapCoordinator,
     private val appStateRepository: AppStateRepository,
+    private val pauseCoordinator: PauseCoordinator,
 ) {
 
     @Volatile private var vpnRevokedThisProcess = false
     @Volatile private var stickyRestoreRequested = false
 
     suspend fun applyStartupPolicy(): Result<Unit> = runCatching {
+        if (pauseCoordinator.handleStartup()) {
+            log.d { "Boot policy: paused, skipping restore" }
+            return@runCatching
+        }
         val shouldRestoreAutoTunnel = autoTunnelCoordinator.shouldRestoreOnBoot()
         val settings = integrationRepository.getIntegrationSettings()
         val shouldRestoreDefaultTunnel = settings.isRestoreOnBootEnabled
@@ -71,6 +76,11 @@ class StartupCoordinator(
         }
 
         bootstrapCoordinator.isReady.first { it }
+
+        if (pauseCoordinator.handleStartup()) {
+            log.d { "$reason: paused, skipping restore" }
+            return@runCatching
+        }
 
         if (autoTunnelCoordinator.isEnabled()) {
             log.d { "$reason: resuming auto-tunnel" }

@@ -28,6 +28,7 @@ import com.zaneschepke.wireguardautotunnel.di.Scope
 import com.zaneschepke.wireguardautotunnel.domain.repository.DisplaySettingsRepository
 import com.zaneschepke.wireguardautotunnel.service.widget.WidgetAction
 import com.zaneschepke.wireguardautotunnel.service.widget.WidgetActions
+import com.zaneschepke.wireguardautotunnel.ui.screens.pause.PauseDialogActivity
 import com.zaneschepke.wireguardautotunnel.ui.theme.WireguardAutoTunnelTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -45,6 +46,7 @@ class PinGateActivity : ComponentActivity() {
         SHORTCUT,
         NOTIFICATION,
         WIDGET,
+        PAUSE_DIALOG,
     }
 
     private val appLockManager: AppLockManager by inject()
@@ -112,6 +114,11 @@ class PinGateActivity : ComponentActivity() {
     }
 
     private fun runAndFinish(action: Action) {
+        if (action == Action.PAUSE_DIALOG) {
+            startActivity(PauseDialogActivity.intent(this))
+            finish()
+            return
+        }
         val forwarded = IntentCompat.getParcelableExtra(intent, EXTRA_FORWARDED, Intent::class.java)
         // Outlives this activity, which closes right away
         applicationScope.launch {
@@ -120,6 +127,7 @@ class PinGateActivity : ComponentActivity() {
                 Action.TOGGLE_AUTO_TUNNEL -> autoTunnelCoordinator.toggle()
                 Action.SHORTCUT -> forwarded?.let { shortcutCoordinator.handle(it) }
                 Action.NOTIFICATION -> forwarded?.let { notificationActionCoordinator.handle(it) }
+                Action.PAUSE_DIALOG -> Unit
                 Action.WIDGET -> forwarded?.let(WidgetAction::from)?.let { WidgetActions.run(it) }
             }
         }

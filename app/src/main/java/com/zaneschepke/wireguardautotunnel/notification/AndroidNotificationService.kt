@@ -27,6 +27,7 @@ import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Comp
 import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Companion.UPDATE_AVAILABLE_NOTIFICATION_ID
 import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Companion.UPDATE_FAILED_NOTIFICATION_ID
 import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Companion.UPDATE_READY_NOTIFICATION_ID
+import com.zaneschepke.wireguardautotunnel.ui.screens.pause.PauseDialogActivity
 import com.zaneschepke.wireguardautotunnel.util.extensions.apkInstallIntent
 import java.io.File
 
@@ -95,6 +96,31 @@ class AndroidNotificationService(
                     setUsesChronometer(true)
                 }
             }
+            .build()
+    }
+
+    override fun createPauseDialogAction(): Action {
+        val pendingIntent =
+            if (appLockManager.lockEnabled.value) {
+                PinGateActivity.pendingIntent(
+                    context,
+                    PAUSE_REQUEST_CODE,
+                    PinGateActivity.Action.PAUSE_DIALOG,
+                )
+            } else {
+                PendingIntent.getActivity(
+                    context,
+                    PAUSE_REQUEST_CODE,
+                    PauseDialogActivity.intent(context),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+            }
+        return Action.Builder(
+                R.drawable.qs_logo,
+                NotificationAction.PAUSE.title(context),
+                pendingIntent,
+            )
+            .setAuthenticationRequired(true)
             .build()
     }
 
@@ -243,6 +269,8 @@ class AndroidNotificationService(
                 Builder(context, context.getString(R.string.events_channel_id))
             NotificationChannels.VpnOff ->
                 Builder(context, context.getString(R.string.vpn_off_channel_id))
+            NotificationChannels.PauseAlert ->
+                Builder(context, context.getString(R.string.pause_alert_channel_id))
         }
     }
 
@@ -284,9 +312,24 @@ class AndroidNotificationService(
                 importance = IMPORTANCE_LOW,
             )
 
+        data object PauseAlert :
+            NotificationChannels(
+                channelId = R.string.pause_alert_channel_id,
+                importance = IMPORTANCE_HIGH,
+            )
+
         companion object {
             val all: List<NotificationChannels> =
-                listOf(Errors, Events, App, VpnOff, Tunnel.VPN, Tunnel.Proxy, AutoTunnel)
+                listOf(
+                    Errors,
+                    Events,
+                    App,
+                    VpnOff,
+                    PauseAlert,
+                    Tunnel.VPN,
+                    Tunnel.Proxy,
+                    AutoTunnel,
+                )
         }
     }
 
@@ -307,6 +350,8 @@ class AndroidNotificationService(
                 NotificationChannels.App -> R.string.app to R.string.app_channel_description
                 NotificationChannels.VpnOff ->
                     R.string.vpn_off to R.string.vpn_off_channel_description
+                NotificationChannels.PauseAlert ->
+                    R.string.pause_alert to R.string.pause_alert_channel_description
             }
 
         return NotificationChannel(
@@ -323,3 +368,5 @@ class AndroidNotificationService(
         }
     }
 }
+
+private const val PAUSE_REQUEST_CODE = 0x5041

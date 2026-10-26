@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import co.touchlab.kermit.Logger
@@ -36,6 +37,10 @@ class DataStoreManager(
         val strictSplitNotice = stringPreferencesKey("STRICT_SPLIT_NOTICE")
         val lastActiveTunnelIds = stringPreferencesKey("LAST_ACTIVE_TUNNEL_IDS")
         val lastUsedTunnelIds = stringPreferencesKey("LAST_USED_TUNNEL_IDS")
+        val pauseActive = booleanPreferencesKey("PAUSE_ACTIVE")
+        val pauseEndsAtMs = longPreferencesKey("PAUSE_ENDS_AT_MS")
+        val pauseTunnelIds = stringPreferencesKey("PAUSE_TUNNEL_IDS")
+        val pauseAutoTunnelWasRunning = booleanPreferencesKey("PAUSE_AUTO_TUNNEL_WAS_RUNNING")
     }
 
     suspend fun init() {
