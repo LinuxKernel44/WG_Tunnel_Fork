@@ -221,7 +221,7 @@ class AppProvider(
         activeTunnel: ActiveTunnel,
         lockdown: Boolean = false,
     ): TunnelNotificationLine {
-        val peers = activeTunnel.activeConfig?.peers.orEmpty()
+        val peers = activeTunnel.activeConfig?.peers.orEmpty().filterNot(Ipv6Blocker::isBlocker)
         return TunnelNotificationLine(
             id = id,
             name = name,

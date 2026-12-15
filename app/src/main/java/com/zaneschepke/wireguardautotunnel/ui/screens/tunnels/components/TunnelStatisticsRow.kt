@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.wgtunnel.backend.state.ActiveTunnel
+import com.zaneschepke.wireguardautotunnel.core.tunnel.Ipv6Blocker
 import com.zaneschepke.wireguardautotunnel.domain.model.DisplaySettings
 import com.zaneschepke.wireguardautotunnel.util.extensions.proxyStatusTexts
 import kotlin.time.Duration.Companion.seconds
@@ -32,7 +33,7 @@ fun TunnelStatisticsRow(activeTunnel: ActiveTunnel, display: DisplaySettings) {
         TunnelOverviewSection(activeTunnel = activeTunnel, now = now, display = display)
 
         if (display.showsPeerStats) {
-            activeTunnel.activeConfig?.peers?.forEach { peer ->
+            activeTunnel.activeConfig?.peers?.filterNot(Ipv6Blocker::isBlocker)?.forEach { peer ->
                 PeerStatisticsSection(peer, now, display)
             }
         }

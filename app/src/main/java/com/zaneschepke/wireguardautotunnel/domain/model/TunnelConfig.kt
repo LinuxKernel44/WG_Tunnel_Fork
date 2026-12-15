@@ -26,6 +26,7 @@ data class TunnelConfig(
     val isDDNSTunnel: Boolean = false,
     val groupId: Int? = null,
     val entryTunnelId: Int? = null,
+    val blockIpv6: Boolean = false,
 ) {
 
     fun toSummary() = TunnelSummary(id = id, name = name)

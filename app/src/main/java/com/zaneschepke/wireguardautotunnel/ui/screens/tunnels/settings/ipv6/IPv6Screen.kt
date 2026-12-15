@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material3.Icon
@@ -57,6 +58,21 @@ fun IPv6Screen(viewModel: TunnelViewModel) {
                 description = { DescriptionText(stringResource(R.string.prefer_ipv6_desc)) },
                 onClick = {
                     viewModel.onIPv6Action(IPv6Intent.ToggleIpv6Preferred(!tunnel.isIpv6Preferred))
+                },
+            )
+
+            SurfaceRow(
+                leading = { Icon(Icons.Outlined.Block, contentDescription = null) },
+                title = stringResource(R.string.block_ipv6),
+                trailing = {
+                    ThemedSwitch(
+                        checked = tunnel.blockIpv6,
+                        onClick = { viewModel.onIPv6Action(IPv6Intent.ToggleBlockIpv6(it)) },
+                    )
+                },
+                description = { DescriptionText(stringResource(R.string.block_ipv6_desc)) },
+                onClick = {
+                    viewModel.onIPv6Action(IPv6Intent.ToggleBlockIpv6(!tunnel.blockIpv6))
                 },
             )
 

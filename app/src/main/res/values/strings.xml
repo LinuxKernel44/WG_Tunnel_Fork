@@ -89,6 +89,8 @@
     <string name="set_primary_tunnel">Tunnel used when no preferred tunnel is configured</string>
     <string name="edit_tunnel">Edit tunnel</string>
     <string name="settings">Settings</string>
+    <string name="block_ipv6">Block IPv6</string>
+    <string name="block_ipv6_desc">Drop all IPv6 traffic while this tunnel is up, so nothing can leak over IPv6. Apps fall back to IPv4. The tunnel restarts when you change this</string>
     <string name="dashboard">Dashboard</string>
     <string name="dashboard_no_tunnel">No tunnel running</string>
     <string name="dashboard_no_tunnel_desc">Start a tunnel to see live speed, quality and connection details</string>

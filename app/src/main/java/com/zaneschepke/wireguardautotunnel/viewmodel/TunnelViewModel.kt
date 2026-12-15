@@ -118,8 +118,17 @@ class TunnelViewModel(
                 is IPv6Intent.ToggleRestore -> {
                     tunnel.copy(ipv6RestoreEnabled = iPv6Intent.value)
                 }
+
+                is IPv6Intent.ToggleBlockIpv6 -> {
+                    tunnel.copy(blockIpv6 = iPv6Intent.value)
+                }
             }
 
         tunnelRepository.save(updated)
+        // The block is part of the tunnel's routes, so a running tunnel has to restart to use it
+        if (iPv6Intent is IPv6Intent.ToggleBlockIpv6 && state.activeConfig != null) {
+            tunnelCoordinator.stopTunnel(tunnelId)
+            tunnelCoordinator.startTunnel(updated)
+        }
     }
 }

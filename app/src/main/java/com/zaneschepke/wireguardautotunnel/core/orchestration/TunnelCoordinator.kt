@@ -8,6 +8,7 @@ import com.wgtunnel.parser.Config
 import com.wgtunnel.parser.ConfigReconciler
 import com.zaneschepke.wireguardautotunnel.R
 import com.zaneschepke.wireguardautotunnel.core.event.TunnelErrorEvent
+import com.zaneschepke.wireguardautotunnel.core.tunnel.Ipv6Blocker
 import com.zaneschepke.wireguardautotunnel.core.tunnel.StrictSplitDefaults
 import com.zaneschepke.wireguardautotunnel.core.tunnel.TunnelProvider
 import com.zaneschepke.wireguardautotunnel.data.repository.RoomDnsSettingsRepository
@@ -324,7 +325,9 @@ class TunnelCoordinator(
                         return
                     }
 
-                    BackendMode.Vpn(runConfig)
+                    BackendMode.Vpn(
+                        if (tunnelConfig.blockIpv6) Ipv6Blocker.apply(runConfig) else runConfig,
+                    )
                 }
 
                 TunnelMode.PROXY -> {

@@ -4,4 +4,6 @@ sealed class IPv6Intent {
     data class ToggleIpv6Preferred(val value: Boolean) : IPv6Intent()
 
     data class ToggleRestore(val value: Boolean) : IPv6Intent()
+
+    data class ToggleBlockIpv6(val value: Boolean) : IPv6Intent()
 }
