@@ -2,6 +2,7 @@ package com.zaneschepke.wireguardautotunnel.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import co.touchlab.kermit.Logger
 import com.wgtunnel.backend.model.BackendMode
 import com.wgtunnel.backend.state.ActiveTunnel
 import com.zaneschepke.wireguardautotunnel.core.orchestration.TunnelCoordinator
@@ -61,6 +62,8 @@ data class DashboardUiState(
     val autoTunnelActive: Boolean = false,
 )
 
+private val log = Logger.withTag("DashboardViewModel")
+
 class DashboardViewModel(
     private val tunnelCoordinator: TunnelCoordinator,
     private val tunnelRepository: TunnelRepository,
@@ -79,6 +82,7 @@ class DashboardViewModel(
 
     /** Starts live updates, called while the screen is visible. */
     fun start() {
+        if (samplerJob?.isActive != true) log.d { "Dashboard updates started" }
         if (samplerJob?.isActive != true) {
             samplerJob = viewModelScope.launch {
                 while (true) {
@@ -97,9 +101,19 @@ class DashboardViewModel(
         }
     }
 
+    override fun onCleared() {
+        stop()
+    }
+
     fun stop() {
+        if (samplerJob != null || ipJob != null) log.d { "Dashboard updates stopped" }
         samplerJob?.cancel()
+        samplerJob = null
+        // History from before a pause would show as one long, misleading average
+        lastTotals = null
+        _state.update { it.copy(dlHistory = emptyList(), ulHistory = emptyList()) }
         ipJob?.cancel()
+        ipJob = null
     }
 
     fun recheckIp() {

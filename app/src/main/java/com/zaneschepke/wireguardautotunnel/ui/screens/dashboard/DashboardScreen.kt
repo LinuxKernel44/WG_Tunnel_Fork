@@ -19,7 +19,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,11 +36,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.zaneschepke.wireguardautotunnel.R
+import com.zaneschepke.wireguardautotunnel.ui.LocalNavController
 import com.zaneschepke.wireguardautotunnel.ui.common.functions.rememberClipboardHelper
+import com.zaneschepke.wireguardautotunnel.ui.navigation.Route
 import com.zaneschepke.wireguardautotunnel.ui.screens.pause.PauseDialogActivity
 import com.zaneschepke.wireguardautotunnel.util.extensions.abbreviateKey
 import com.zaneschepke.wireguardautotunnel.util.extensions.toAgoDisplay
@@ -49,26 +51,27 @@ import com.zaneschepke.wireguardautotunnel.viewmodel.DashboardTunnel
 import com.zaneschepke.wireguardautotunnel.viewmodel.DashboardUiState
 import com.zaneschepke.wireguardautotunnel.viewmodel.DashboardViewModel
 import com.zaneschepke.wireguardautotunnel.viewmodel.IpState
+import kotlinx.coroutines.awaitCancellation
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun DashboardScreen(viewModel: DashboardViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
+    val navController = LocalNavController.current
+    val onDashboard = navController.currentRoute is Route.Dashboard
 
-    // Live updates only while the screen is on top
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_START -> viewModel.start()
-                Lifecycle.Event.ON_STOP -> viewModel.stop()
-                else -> Unit
+    // Sampling and network lookups run only while this tab is the visible route and the app is in
+    // the foreground. Leaving either one cancels them, including a lookup still in flight.
+    LaunchedEffect(onDashboard, lifecycleOwner) {
+        if (!onDashboard) return@LaunchedEffect
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewModel.start()
+            try {
+                awaitCancellation()
+            } finally {
+                viewModel.stop()
             }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            viewModel.stop()
         }
     }
 
