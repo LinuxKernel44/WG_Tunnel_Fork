@@ -214,14 +214,16 @@ class PauseCoordinator(
         val warn = warnAtMs > now() && warnedFor != endsAtMs
         if (warn) scheduleAlarm(ACTION_PAUSE_WARN, warnAtMs)
         scheduleAlarm(ACTION_PAUSE_END, endsAtMs)
-        // alarms can be late, this keeps it on time while the process is alive
+        // Alarms can be late, this keeps it on time while the process is alive. The handlers run in
+        // their own coroutines because ending the pause cancels this job, which must not cancel
+        // the restore that follows.
         timerJob = scope.launch {
             if (warn) {
                 delay(warnAtMs - now())
-                onWarnDue()
+                scope.launch { onWarnDue() }
             }
             delay(endsAtMs - now())
-            onEndDue()
+            scope.launch { onEndDue() }
         }
     }
 
