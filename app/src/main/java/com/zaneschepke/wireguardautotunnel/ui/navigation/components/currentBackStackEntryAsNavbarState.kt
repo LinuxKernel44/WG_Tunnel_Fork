@@ -363,6 +363,12 @@ fun currentRouteAsNavbarState(
                         showBottomItems = true,
                     )
                 }
+                Route.Dashboard -> {
+                    NavbarState(
+                        topTitle = context.getString(R.string.dashboard),
+                        showBottomItems = true,
+                    )
+                }
                 Support -> {
                     NavbarState(
                         topTitle = context.getString(R.string.support),

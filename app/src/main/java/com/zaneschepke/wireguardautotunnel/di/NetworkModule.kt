@@ -3,8 +3,10 @@ package com.zaneschepke.wireguardautotunnel.di
 import android.os.StrictMode
 import com.zaneschepke.wireguardautotunnel.BuildConfig
 import com.zaneschepke.wireguardautotunnel.data.network.GitHubApi
+import com.zaneschepke.wireguardautotunnel.data.network.IpInfoApi
 import com.zaneschepke.wireguardautotunnel.data.network.KtorClient
 import com.zaneschepke.wireguardautotunnel.data.network.KtorGitHubApi
+import com.zaneschepke.wireguardautotunnel.data.network.KtorIpInfoApi
 import com.zaneschepke.wireguardautotunnel.data.network.StreamingFileDownloader
 import com.zaneschepke.wireguardautotunnel.data.repository.DownloadManagerUpdateDownloader
 import com.zaneschepke.wireguardautotunnel.data.repository.GitHubUpdateRepository
@@ -32,6 +34,7 @@ val networkModule = module {
         client
     }
     singleOf(::KtorGitHubApi) bind GitHubApi::class
+    singleOf(::KtorIpInfoApi) bind IpInfoApi::class
 
     single<UpdateRepository> {
         GitHubUpdateRepository(get(), "wgtunnel", "android", get(named(Dispatcher.IO)))

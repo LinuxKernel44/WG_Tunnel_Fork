@@ -6,10 +6,12 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.QuestionMark
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.QuestionMark
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Speed
 import androidx.navigation3.runtime.NavKey
 import com.zaneschepke.wireguardautotunnel.R
 import kotlinx.serialization.Serializable
@@ -49,6 +51,13 @@ sealed class Route : NavKey {
     @Keep
     @Serializable
     data object Tunnels : Route(), SecureRoute {
+        override val requiresProtection: Boolean
+            get() = true
+    }
+
+    @Keep
+    @Serializable
+    data object Dashboard : Route(), SecureRoute {
         override val requiresProtection: Boolean
             get() = true
     }
@@ -193,14 +202,15 @@ enum class Tab(
     val index: Int,
 ) {
     TUNNELS(Route.Tunnels, R.string.tunnels, Icons.Outlined.Home, Icons.Filled.Home, 0),
-    AUTOTUNNEL(Route.AutoTunnel, R.string.auto_tunnel, Icons.Outlined.Bolt, Icons.Filled.Bolt, 1),
-    SETTINGS(Route.Settings, R.string.settings, Icons.Outlined.Settings, Icons.Filled.Settings, 2),
+    DASHBOARD(Route.Dashboard, R.string.dashboard, Icons.Outlined.Speed, Icons.Filled.Speed, 1),
+    AUTOTUNNEL(Route.AutoTunnel, R.string.auto_tunnel, Icons.Outlined.Bolt, Icons.Filled.Bolt, 2),
+    SETTINGS(Route.Settings, R.string.settings, Icons.Outlined.Settings, Icons.Filled.Settings, 3),
     SUPPORT(
         Route.Support,
         R.string.support,
         Icons.Outlined.QuestionMark,
         Icons.Filled.QuestionMark,
-        3,
+        4,
     );
 
     companion object {
@@ -214,6 +224,7 @@ enum class Tab(
                 is Route.IPv6,
                 is Route.EntryTunnel,
                 is Route.SplitTunnel -> TUNNELS
+                is Route.Dashboard -> DASHBOARD
                 is Route.AutoTunnel,
                 Route.WifiDetectionMethod,
                 Route.WifiPreferences,

@@ -45,9 +45,12 @@ class PauseDialogActivity : AppCompatActivity() {
     private val settingsRepository: DisplaySettingsRepository by inject()
 
     companion object {
-        fun intent(context: Context): Intent =
-            Intent(context, PauseDialogActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        /** [ownTask] is for launches from outside the app, a notification or the PIN gate. */
+        fun intent(context: Context, ownTask: Boolean = true): Intent =
+            Intent(context, PauseDialogActivity::class.java).apply {
+                if (ownTask)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

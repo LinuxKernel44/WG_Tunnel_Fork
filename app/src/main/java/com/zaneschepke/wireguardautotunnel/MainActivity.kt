@@ -128,6 +128,7 @@ import com.zaneschepke.wireguardautotunnel.ui.screens.autotunnel.detection.WifiD
 import com.zaneschepke.wireguardautotunnel.ui.screens.autotunnel.disclosure.LocationDisclosureScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.autotunnel.preferred.PreferredTunnelScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.autotunnel.wifi.WifiSettingsScreen
+import com.zaneschepke.wireguardautotunnel.ui.screens.dashboard.DashboardScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.pin.LocalAppLocked
 import com.zaneschepke.wireguardautotunnel.ui.screens.pin.PinLockOverlay
 import com.zaneschepke.wireguardautotunnel.ui.screens.pin.PinLockScreen
@@ -792,6 +793,7 @@ class MainActivity : AppCompatActivity() {
                                                     entry<Route.LocationDisclosure> {
                                                         LocationDisclosureScreen()
                                                     }
+                                                    entry<Route.Dashboard> { DashboardScreen() }
                                                     entry<Route.AutoTunnel> { AutoTunnelScreen() }
                                                     entry<Route.WifiPreferences> {
                                                         WifiSettingsScreen()
