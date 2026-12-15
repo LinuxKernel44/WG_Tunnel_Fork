@@ -1,4 +1,4 @@
-repository: https://github.com/wgtunnel/android
+repository: https://github.com/LinuxKernel44/WG_Tunnel_Fork
 release_filter: '^nightly$'
 match: 'wgtunnel-standalone-v[0-9.]+-nightly\+git\.[0-9a-f]+\.apk$'
 prerelease_channel: nightly

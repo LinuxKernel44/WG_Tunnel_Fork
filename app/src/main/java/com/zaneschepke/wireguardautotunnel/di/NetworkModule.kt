@@ -37,7 +37,12 @@ val networkModule = module {
     singleOf(::KtorIpInfoApi) bind IpInfoApi::class
 
     single<UpdateRepository> {
-        GitHubUpdateRepository(get(), "wgtunnel", "android", get(named(Dispatcher.IO)))
+        GitHubUpdateRepository(
+            get(),
+            "LinuxKernel44",
+            "WG_Tunnel_Fork",
+            get(named(Dispatcher.IO)),
+        )
     }
 
     single<UpdateDownloader> {

@@ -1,4 +1,4 @@
-repository: https://github.com/wgtunnel/android
+repository: https://github.com/LinuxKernel44/WG_Tunnel_Fork
 match: 'wgtunnel-fdroid-v[0-9.]+\.apk$'
 
 metadata_sources: [playstore, github]
