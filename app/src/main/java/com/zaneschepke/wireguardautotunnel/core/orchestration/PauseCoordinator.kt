@@ -52,7 +52,27 @@ class PauseCoordinator(
         val endsAtMs: Long?,
         val tunnelIds: List<Int>,
         val autoTunnelWasRunning: Boolean,
-    )
+    ) {
+        fun isExpired(nowMs: Long) = endsAtMs != null && endsAtMs <= nowMs
+
+        /** Adds [addMs] to the time left, counted from now if the pause is already overdue. */
+        fun extended(addMs: Long, nowMs: Long): PauseState =
+            if (endsAtMs == null) this else copy(endsAtMs = maxOf(endsAtMs, nowMs) + addMs)
+
+        fun indefinite() = copy(endsAtMs = null)
+
+        /** When the "ending soon" warning is due, or null for an indefinite pause. */
+        fun warnAtMs(): Long? = endsAtMs?.minus(WARN_LEAD_MS)
+
+        /** True once the end is close enough to warn about, but not yet reached. */
+        fun isWarnDue(nowMs: Long): Boolean {
+            val remaining = (endsAtMs ?: return false) - nowMs
+            return remaining in 1..(WARN_LEAD_MS + TOLERANCE_MS)
+        }
+
+        /** Alarms can fire a little early, so the end counts as due within [TOLERANCE_MS]. */
+        fun isEndDue(nowMs: Long): Boolean = endsAtMs != null && endsAtMs - nowMs <= TOLERANCE_MS
+    }
 
     private val mutex = Mutex()
     private val _state = MutableStateFlow<PauseState?>(null)
@@ -87,7 +107,7 @@ class PauseCoordinator(
         val state = _state.value ?: load() ?: return@withLock false
         log.d { "Pause found on startup: $state" }
         _state.value = state
-        if (state.endsAtMs != null && state.endsAtMs <= now()) {
+        if (state.isExpired(now())) {
             endLocked()
         } else {
             armLocked(state)
@@ -129,17 +149,15 @@ class PauseCoordinator(
 
     suspend fun makeIndefinite() = mutex.withLock {
         val state = _state.value ?: return@withLock
-        update(state.copy(endsAtMs = null))
+        update(state.indefinite())
     }
 
     suspend fun resume() = mutex.withLock { endLocked() }
 
     suspend fun onWarnDue() = mutex.withLock {
-        val endsAtMs = _state.value?.endsAtMs ?: return@withLock
-        val remaining = endsAtMs - now()
-        if (warnedFor == endsAtMs || remaining <= 0 || remaining > WARN_LEAD_MS + TOLERANCE_MS) {
-            return@withLock
-        }
+        val state = _state.value ?: return@withLock
+        val endsAtMs = state.endsAtMs ?: return@withLock
+        if (warnedFor == endsAtMs || !state.isWarnDue(now())) return@withLock
         warnedFor = endsAtMs
         notificationService.showPauseEnding()
         Handler(Looper.getMainLooper()).post {
@@ -148,8 +166,8 @@ class PauseCoordinator(
     }
 
     suspend fun onEndDue() = mutex.withLock {
-        val endsAtMs = _state.value?.endsAtMs ?: return@withLock
-        if (endsAtMs - now() <= TOLERANCE_MS) endLocked()
+        val state = _state.value ?: return@withLock
+        if (state.isEndDue(now())) endLocked()
     }
 
     private suspend fun update(state: PauseState) {
@@ -192,7 +210,7 @@ class PauseCoordinator(
         cancelAlarm(ACTION_PAUSE_WARN)
         cancelAlarm(ACTION_PAUSE_END)
         val endsAtMs = state.endsAtMs ?: return
-        val warnAtMs = endsAtMs - WARN_LEAD_MS
+        val warnAtMs = state.warnAtMs() ?: return
         val warn = warnAtMs > now() && warnedFor != endsAtMs
         if (warn) scheduleAlarm(ACTION_PAUSE_WARN, warnAtMs)
         scheduleAlarm(ACTION_PAUSE_END, endsAtMs)
@@ -273,8 +291,8 @@ class PauseCoordinator(
             action == ACTION_PAUSE_WARN || action == ACTION_PAUSE_END
 
         const val MINUTE_MS = 60_000L
-        private const val WARN_LEAD_MS = MINUTE_MS
-        private const val TOLERANCE_MS = 1_000L
+        internal const val WARN_LEAD_MS = MINUTE_MS
+        internal const val TOLERANCE_MS = 1_000L
         private const val INDEFINITE = -1L
     }
 }
