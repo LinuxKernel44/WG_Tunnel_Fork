@@ -6,7 +6,6 @@ import co.touchlab.kermit.Logger
 import com.wgtunnel.backend.model.BackendMode
 import com.wgtunnel.backend.state.ActiveTunnel
 import com.zaneschepke.wireguardautotunnel.core.orchestration.TunnelCoordinator
-import com.zaneschepke.wireguardautotunnel.core.tunnel.Ipv6Blocker
 import com.zaneschepke.wireguardautotunnel.data.network.IpInfoApi
 import com.zaneschepke.wireguardautotunnel.data.network.PublicIpInfo
 import com.zaneschepke.wireguardautotunnel.domain.repository.TunnelRepository
@@ -216,7 +215,7 @@ class DashboardViewModel(
 
     private fun ActiveTunnel.toDashboard(id: Int, name: String): DashboardTunnel {
         val config = activeConfig
-        val peers = config?.peers.orEmpty().filterNot(Ipv6Blocker::isBlocker)
+        val peers = config?.peers.orEmpty()
         val peer = peers.firstOrNull()
         val iface = config?.interfaceSection
         return DashboardTunnel(
